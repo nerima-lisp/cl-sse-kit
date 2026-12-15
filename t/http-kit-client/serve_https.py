@@ -272,7 +272,7 @@ try:
                 try:
                     while stream.recv(4096):
                         pass
-                except (ssl.SSLError, socket.timeout):
+                except (ssl.SSLError, socket.timeout, ConnectionResetError):
                     pass
             else:
                 if status != 204:

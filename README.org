@@ -14,7 +14,7 @@ The project is tested with ASDF and Nix. The core system's runtime dependencies 
 (asdf:load-system "cl-sse-kit")
 #+end_src
 
-Tests and coverage use =nerima-lisp/cl-weave= 1.5.0.
+Tests and coverage use =nerima-lisp/cl-weave= 1.7.0.
 
 * Standards model
 The parser follows the [[https://html.spec.whatwg.org/multipage/server-sent-events.html][WHATWG Server-sent events specification]]:

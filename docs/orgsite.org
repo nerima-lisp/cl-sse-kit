@@ -1,0 +1,6 @@
+#+TITLE: cl-sse-kit
+#+DESCRIPTION: HTTP Server-Sent Events for Common Lisp
+#+SITE_URL: https://nerima-lisp.github.io/cl-sse-kit/
+#+REPO_URL: https://github.com/nerima-lisp/cl-sse-kit
+
+- [[file:src/index.org][Home]]

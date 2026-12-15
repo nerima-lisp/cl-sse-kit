@@ -4,6 +4,16 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    cl-nix-forge = {
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
+    };
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     cl-codec-kit = {
       url = "github:nerima-lisp/cl-codec-kit/v0.5.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -17,7 +27,7 @@
     };
 
     cl-hpack-codec-kit = {
-      url = "github:nerima-lisp/cl-hpack-codec-kit/08bc4c9ff1bcedb0624ad65d567a5e2d213b7ab9";
+      url = "github:nerima-lisp/cl-hpack-codec-kit/v1.1.2";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-weave.follows = "cl-weave";
     };
@@ -40,13 +50,13 @@
     };
 
     cl-deflate-kit = {
-      url = "github:nerima-lisp/cl-deflate-kit/main";
+      url = "github:nerima-lisp/cl-deflate-kit/v0.5.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-weave.follows = "cl-weave";
     };
 
     cl-crypto-kit = {
-      url = "github:nerima-lisp/cl-crypto-kit/761e95926923eba809f3e5deac88e68414aef894";
+      url = "github:nerima-lisp/cl-crypto-kit/v0.2.2";
       flake = false;
     };
 
@@ -58,7 +68,7 @@
     };
 
     cl-quic-kit = {
-      url = "github:nerima-lisp/cl-quic-kit/16d6f5987ae8ff75342cfd4d5085c6b936104e96";
+      url = "github:nerima-lisp/cl-quic-kit/v0.2.6";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-crypto-kit.follows = "cl-crypto-kit";
       inputs.cl-tls-kit.follows = "cl-tls-kit";
@@ -79,7 +89,7 @@
     cl-host-kit.follows = "cl-boundary-kit/cl-host-kit";
 
     cl-weave = {
-      url = "github:nerima-lisp/cl-weave/v1.5.0";
+      url = "github:nerima-lisp/cl-weave/v1.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -88,6 +98,8 @@
     {
       self,
       nixpkgs,
+      cl-nix-forge,
+      orgsite,
       cl-codec-kit,
       cl-http-message-kit,
       cl-hpack-codec-kit,
@@ -178,6 +190,25 @@
         }
       );
 
+      checks = forEachSystem (
+        system: pkgs: {
+          docs = cl-nix-forge.lib.${system}.mkOrgsiteDocs {
+            root = ./docs;
+            orgsite = orgsite.packages.${system}.default;
+            pname = "cl-sse-kit-docs";
+            version = self.packages.${system}.default.version;
+          };
+          default = pkgs.runCommand "cl-sse-kit-tests" { } ''
+            export HOME="$TMPDIR"
+            cp -R ${self} source
+            chmod -R u+w source
+            cd source
+            ${self.apps.${system}.test.program}
+            touch "$out"
+          '';
+        }
+      );
+
       apps = forEachSystem (
         system: pkgs:
         let
@@ -236,21 +267,8 @@
             text = ''
               export SBCL_HOME="${pkgs.sbcl}/lib/sbcl"
               export CL_SOURCE_REGISTRY="$PWD//:${alexandria}/:${bordeauxThreads}/:${globalVars}/:${trivialFeatures}/:${trivialGarbage}/"
-              timeout --signal=TERM --kill-after=15s 300s \
-                cl-weave run cl-sse-kit/test \
-                --reporter spec \
-                --max-workers 1 \
-                --test-timeout-ms 300000 \
-                --fail-with-no-tests \
-                ${asdLoadOptions} \
-                --load "$PWD/t/load-local-system.asd" \
-                "$@"
-              timeout --signal=TERM --kill-after=15s 300s \
-                cl-weave run cl-sse-kit/http-kit-client/test \
-                --reporter spec \
-                --max-workers 1 \
-                --test-timeout-ms 300000 \
-                --fail-with-no-tests \
+              timeout --signal=TERM --kill-after=15s 600s \
+                sbcl --script "$PWD/run-tests.lisp" \
                 ${asdLoadOptions} \
                 --load "$PWD/t/load-local-system.asd" \
                 "$@"
