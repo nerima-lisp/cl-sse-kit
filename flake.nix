@@ -33,7 +33,7 @@
     };
 
     cl-http-kit = {
-      url = "github:nerima-lisp/cl-http-kit/v0.5.1";
+      url = "github:nerima-lisp/cl-http-kit/v0.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-weave.follows = "cl-weave";
       inputs.cl-http-message-kit.follows = "cl-http-message-kit";
